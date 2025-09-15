@@ -1,30 +1,20 @@
 package com.lab04_ejer2_
 
-import android.R
-import android.icu.text.CaseMap
-import android.os.Debug
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun ContadorComponents() {
     var ephemerealContador by remember { mutableStateOf(0) }
     var persistentContador by rememberSaveable { mutableStateOf(0) }
+    var islocked by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -40,15 +30,37 @@ fun ContadorComponents() {
         CounterRow(
             title = "Ephemeral (remember)",
             count = ephemerealContador,
-            onIncrement = {ephemerealContador++}
+            onIncrement = {ephemerealContador++},
+            enabled=!islocked
+
         )
 
 
         CounterRow(
             title = "Persistente (rememberSaveable)",
             count = persistentContador,
-            onIncrement = {persistentContador++}
+            onIncrement = {persistentContador++},
+            enabled=!islocked
         )
+
+        Button(
+            onClick = {islocked = !islocked},
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+            Text(if (islocked) "Desbloquear" else "Bloquear")
+        }
+
+        if(islocked){
+            Row {
+                Text("Contador bloqueado",
+                    color = Color.Red,
+                    style = MaterialTheme.typography.bodyMedium
+                    )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Rota la pantalla",
@@ -64,7 +76,8 @@ fun ContadorComponents() {
 fun CounterRow(
     title: String,
     count: Int,
-    onIncrement: () -> Unit
+    onIncrement: () -> Unit,
+    enabled: Boolean
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -72,7 +85,10 @@ fun CounterRow(
     )
     {
         Text("$title $count")
-        Button(onClick = onIncrement) {
+        Button(
+            onClick = onIncrement,
+            enabled=enabled
+        ) {
             Text("+1")
         }
     }
